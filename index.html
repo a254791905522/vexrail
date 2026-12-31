@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1018">
+    <meta name="color-scheme" content="dark">
+    <meta name="apple-itunes-app" content="app-id=6849858467">
+    <title>Vexrail – Cyberpunk Shooter — Send the echo through the gap</title>
+    <meta name="description" content="Vexrail is a 2D cyberpunk shooter. Move and climb with the left stick, aim and fire with the right, then trigger Echo to send a cyan double along the last three seconds of your path. Free on iPhone and iPad.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1018'/%3E%3Cpath d='M6 20 L16 6 L26 18 L20 26 H10 Z' fill='%232a3340'/%3E%3Cpath d='M11 16 H23' stroke='%233ef0e8' stroke-width='2'/%3E%3Cpath d='M8 22 H18 L16 26 H8 Z' fill='%23e8dcc4'/%3E%3Cpath d='M20 8 L28 4 L26 12 Z' fill='%23ff5a1f'/%3E%3C/svg%3E">
+    <style>
+        :root {
+            --void: #070b12;
+            --steel: #101822;
+            --panel: rgba(14, 22, 32, 0.92);
+            --line: rgba(62, 240, 232, 0.22);
+            --line-hot: rgba(255, 90, 31, 0.45);
+            --cream: #f3ead8;
+            --mute: #9aabbc;
+            --cyan: #3ef0e8;
+            --cyan-deep: #149e9a;
+            --orange: #ff5a1f;
+            --orange-hot: #ff7a3c;
+            --rust: #c4471a;
+            --ink: #0b1018;
+            --scarf: #e24a18;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; overflow-x: hidden; }
+
+        body {
+            font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+            color: var(--cream);
+            background-color: var(--void);
+            background-image:
+                linear-gradient(180deg, rgba(255, 90, 31, 0.08), transparent 28%),
+                radial-gradient(900px 420px at 100% -10%, rgba(255, 90, 31, 0.22), transparent 58%),
+                radial-gradient(720px 480px at -8% 12%, rgba(62, 240, 232, 0.12), transparent 55%),
+                repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255, 255, 255, 0.015) 3px, rgba(255, 255, 255, 0.015) 4px),
+                linear-gradient(180deg, #101822 0%, #070b12 46%, #0c141c 100%);
+            line-height: 1.55;
+            min-height: 100vh;
+        }
+
+        ::selection { background: var(--orange); color: var(--ink); }
+
+        img, svg { display: block; max-width: 100%; }
+
+        a { color: var(--cyan); }
+
+        .skip {
+            position: absolute;
+            left: 12px;
+            top: -48px;
+            background: var(--orange);
+            color: var(--ink);
+            padding: 8px 12px;
+            z-index: 30;
+            font-weight: 800;
+            clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+        }
+
+        .skip:focus { top: 12px; }
+
+        .bar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(7, 11, 18, 0.92);
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(12px);
+        }
+
+        .nav {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px 18px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--cream);
+            font-family: Impact, Haettenschweiler, "Arial Narrow", sans-serif;
+            font-weight: 400;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            min-width: 0;
+        }
+
+        .brand svg { width: 38px; height: 38px; flex: 0 0 auto; }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-weight: 750;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a { color: var(--cream); text-decoration: none; }
+        .nav-links a:hover { color: var(--orange-hot); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            padding: 12px 18px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ink);
+            background: linear-gradient(180deg, #ff8a4a, var(--orange));
+            clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+            box-shadow: 0 10px 24px rgba(255, 90, 31, 0.28);
+        }
+
+        .btn:hover { filter: brightness(1.06); }
+        .btn:active { transform: translateY(1px); }
+
+        .btn-cyan {
+            color: var(--ink);
+            background: linear-gradient(180deg, #7af7f1, var(--cyan-deep));
+            box-shadow: 0 10px 24px rgba(62, 240, 232, 0.18);
+        }
+
+        .nav .btn { padding: 8px 12px; font-size: 0.78rem; }
+
+        .hero { padding: 42px 22px 8px; }
+
+        .hero-grid {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+            gap: 32px;
+            align-items: center;
+        }
+
+        .hero-grid > *,
+        .steps > *,
+        .split > *,
+        .controls > *,
+        .modes > * { min-width: 0; }
+
+        .kicker {
+            display: inline-block;
+            color: var(--orange-hot);
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        h1, h2, h3 { line-height: 1.05; }
+
+        .mark {
+            font-family: Impact, Haettenschweiler, "Arial Narrow", sans-serif;
+            font-size: clamp(3.4rem, 8vw, 5.8rem);
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            color: var(--cream);
+            text-transform: uppercase;
+        }
+
+        .mark span {
+            display: block;
+            margin-top: 6px;
+            font-family: "Avenir Next", "Segoe UI", sans-serif;
+            font-size: 0.28em;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: var(--cyan);
+            font-weight: 800;
+        }
+
+        .lede {
+            max-width: 38rem;
+            margin: 16px 0 20px;
+            font-size: 1.12rem;
+            color: var(--mute);
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .text-link {
+            color: var(--cream);
+            font-weight: 800;
+            text-decoration: none;
+            border-bottom: 2px solid var(--cyan);
+            padding-bottom: 1px;
+        }
+
+        .pills { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
+
+        .pills li {
+            background: rgba(16, 24, 34, 0.8);
+            border: 1px solid var(--line);
+            padding: 5px 11px;
+            font-size: 0.78rem;
+            font-weight: 750;
+            color: var(--cream);
+            clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+        }
+
+        .stage {
+            background: #0a121a;
+            border: 1px solid var(--line);
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 90, 31, 0.12);
+            overflow: hidden;
+            clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+        }
+
+        .stage svg { width: 100%; height: auto; }
+
+        .caption {
+            max-width: 1120px;
+            margin: 14px auto 0;
+            padding: 0 22px;
+            color: var(--mute);
+            font-size: 0.95rem;
+        }
+
+        main { max-width: 1120px; margin: 0 auto; padding: 28px 22px 72px; }
+
+        section { margin-top: 22px; scroll-margin-top: 84px; }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            padding: 26px 24px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+            clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+        }
+
+        .section-head { max-width: 42rem; margin-bottom: 18px; }
+
+        h2 { font-size: clamp(1.7rem, 3vw, 2.35rem); margin-bottom: 8px; }
+
+        .section-head p, .panel > p { color: var(--mute); }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .step {
+            background: rgba(7, 11, 18, 0.55);
+            border: 1px solid var(--line);
+            padding: 14px;
+        }
+
+        .step b { display: block; margin: 8px 0 4px; font-size: 1.12rem; }
+
+        .step p { color: var(--mute); font-size: 0.95rem; }
+
+        .num {
+            display: inline-grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            background: var(--orange);
+            color: var(--ink);
+            font-weight: 800;
+            font-size: 0.9rem;
+            clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+        }
+
+        .echo-band {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+            gap: 22px;
+            align-items: center;
+            background:
+                linear-gradient(120deg, rgba(16, 28, 38, 0.96), rgba(10, 16, 24, 0.94)),
+                radial-gradient(400px 180px at 80% 20%, rgba(62, 240, 232, 0.16), transparent 70%);
+        }
+
+        .trail {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 88px;
+            padding: 8px 4px;
+        }
+
+        .trail i {
+            width: 18px;
+            height: 18px;
+            background: rgba(62, 240, 232, 0.18);
+            box-shadow: 0 0 0 3px rgba(62, 240, 232, 0.12);
+            clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+        }
+
+        .trail i:nth-child(odd) { background: rgba(62, 240, 232, 0.55); box-shadow: 0 0 12px rgba(62, 240, 232, 0.45); }
+        .trail i:last-child {
+            width: 28px;
+            height: 22px;
+            background: var(--cyan);
+            clip-path: polygon(0 20%, 70% 20%, 100% 50%, 70% 80%, 0 80%);
+            box-shadow: 0 0 16px rgba(62, 240, 232, 0.55);
+        }
+
+        .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .mode h3 { font-size: 1.45rem; margin: 8px 0; }
+        .mode p { color: var(--mute); }
+        .mode.campaign { background: linear-gradient(180deg, rgba(42, 22, 16, 0.95), rgba(12, 16, 24, 0.95)); border-color: var(--line-hot); }
+        .mode.relay { background: linear-gradient(180deg, rgba(12, 36, 40, 0.95), rgba(10, 16, 24, 0.95)); }
+
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            background: rgba(255, 90, 31, 0.16);
+            color: var(--orange-hot);
+            border: 1px solid rgba(255, 90, 31, 0.4);
+        }
+
+        .tag.cyan { color: var(--cyan); background: rgba(62, 240, 232, 0.1); border-color: rgba(62, 240, 232, 0.4); }
+
+        .split { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 18px; align-items: center; }
+
+        .menu-card {
+            background: linear-gradient(180deg, rgba(12, 18, 28, 0.98), rgba(8, 12, 18, 0.98));
+            border: 1px solid var(--line);
+            padding: 22px 18px 18px;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+        }
+
+        .menu-card .logo {
+            font-family: Impact, Haettenschweiler, "Arial Narrow", sans-serif;
+            font-size: 2.2rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .menu-card .logo small {
+            display: block;
+            margin-top: 2px;
+            font-family: "Avenir Next", sans-serif;
+            font-size: 0.72rem;
+            letter-spacing: 0.28em;
+            color: var(--cyan);
+            font-weight: 800;
+        }
+
+        .play-face {
+            display: block;
+            margin: 16px 0 10px;
+            background: linear-gradient(180deg, #ff8a4a, var(--orange));
+            color: var(--ink);
+            padding: 10px 12px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+        }
+
+        .menu-card .sub { color: var(--mute); font-size: 0.92rem; margin-bottom: 12px; }
+
+        .menu-row { display: grid; gap: 8px; }
+        .menu-row span {
+            background: #121a24;
+            color: var(--cream);
+            border: 1px solid var(--line);
+            padding: 8px 10px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .ops {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            list-style: none;
+            margin-top: 14px;
+        }
+
+        .ops li {
+            min-height: 52px;
+            display: grid;
+            place-items: center;
+            background: #0c141c;
+            color: #8aa0b4;
+            font-weight: 800;
+            border: 1px solid rgba(62, 240, 232, 0.14);
+            font-size: 0.82rem;
+        }
+
+        .ops li.open {
+            background: var(--orange);
+            color: var(--ink);
+            border-color: transparent;
+        }
+
+        .quote {
+            margin-top: 12px;
+            color: var(--cream);
+            font-weight: 700;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr 0.85fr;
+            gap: 12px;
+        }
+
+        .controls article h3 { margin: 8px 0; font-size: 1.25rem; }
+        .controls article p { color: var(--mute); }
+
+        .stick {
+            width: 74px;
+            height: 74px;
+            border: 3px solid var(--cyan);
+            display: grid;
+            place-items: center;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: var(--cream);
+            background: rgba(7, 16, 24, 0.55);
+            border-radius: 50%;
+        }
+
+        .stick.far { border-color: var(--orange); color: var(--orange-hot); }
+
+        .pads {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .pads span {
+            border: 1px solid var(--line);
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            color: var(--cyan);
+        }
+
+        .pads span.hot { color: var(--orange-hot); border-color: var(--line-hot); }
+
+        .facts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 28px;
+        }
+
+        .facts div {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 11px 0;
+            border-bottom: 1px solid rgba(62, 240, 232, 0.14);
+        }
+
+        .facts dt {
+            font-size: 0.75rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--cyan);
+            font-weight: 800;
+        }
+
+        .facts dd { font-weight: 750; text-align: right; }
+
+        .fine { margin-top: 16px; color: var(--mute); max-width: 48rem; }
+        .fine a { font-weight: 800; }
+
+        .close {
+            margin-top: 22px;
+            padding: 28px 26px;
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            align-items: center;
+            background:
+                linear-gradient(100deg, rgba(42, 20, 14, 0.95), rgba(10, 16, 24, 0.94)),
+                radial-gradient(420px 180px at 0% 100%, rgba(255, 90, 31, 0.22), transparent 70%);
+            border: 1px solid var(--line-hot);
+            clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+        }
+
+        .close p { color: var(--mute); max-width: 36rem; margin-top: 8px; }
+
+        footer {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 4px 22px 36px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            color: var(--mute);
+            font-weight: 700;
+        }
+
+        footer a { color: var(--cream); text-decoration: none; }
+        footer a:hover { color: var(--orange-hot); }
+
+        a:focus-visible, .btn:focus-visible {
+            outline: 3px solid var(--cyan);
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 980px) {
+            .hero-grid, .echo-band, .modes, .split, .controls { grid-template-columns: minmax(0, 1fr); }
+            .steps { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 700px) {
+            .nav-links .quiet { display: none; }
+            .nav .btn { display: none; }
+            .steps, .facts, .ops { grid-template-columns: minmax(0, 1fr); }
+            .close { flex-direction: column; align-items: flex-start; }
+            .hero, .nav, main, footer, .caption { padding-left: 16px; padding-right: 16px; }
+            .brand { font-size: 0.92rem; letter-spacing: 0.08em; }
+            .mark { font-size: 3.1rem; }
+            .panel, .close { padding: 20px 16px; }
+            .btn { text-align: center; max-width: 100%; }
+            .hero-actions { width: 100%; }
+            .lede, .caption, .fine, .step p { overflow-wrap: anywhere; }
+            .pills li { max-width: 100%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .btn:active { transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="bar">
+        <nav class="nav" aria-label="Primary">
+            <a class="brand" href="index.html">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <rect width="64" height="64" fill="#101822"/>
+                    <path d="M10 38 L28 12 L54 28 L46 52 H18 Z" fill="#2a3340"/>
+                    <path d="M18 30 H46" stroke="#3ef0e8" stroke-width="4"/>
+                    <path d="M16 42 H34 L30 52 H16 Z" fill="#e8dcc4"/>
+                    <path d="M40 14 L58 8 L52 24 Z" fill="#ff5a1f"/>
+                    <circle cx="24" cy="34" r="5" fill="none" stroke="#ff5a1f" stroke-width="2"/>
+                </svg>
+                Vexrail
+            </a>
+            <div class="nav-links">
+                <a class="quiet" href="#route">How to play</a>
+                <a class="quiet" href="#echo">Echo</a>
+                <a href="privacy.html">Privacy</a>
+                <a class="btn" href="https://apps.apple.com/us/app/vexrail-cyberpunk-shooter/id6849858467?uo=4" target="_blank" rel="noopener noreferrer">App Store</a>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-grid">
+            <div>
+                <p class="kicker">2D action with an echo clone</p>
+                <h1 class="mark">Vexrail<span>Cyberpunk Shooter</span></h1>
+                <p class="lede">Run past a guard, turn back, and send your echo through the same gap. The last three seconds of movement become a cyan double that stuns whoever stands in that path while you take the other line.</p>
+                <div class="hero-actions">
+                    <a class="btn" href="https://apps.apple.com/us/app/vexrail-cyberpunk-shooter/id6849858467?uo=4" target="_blank" rel="noopener noreferrer">Download on the App Store</a>
+                    <a class="text-link" href="#route">See the route</a>
+                </div>
+                <ul class="pills">
+                    <li>Free</li>
+                    <li>Action</li>
+                    <li>Ages 13+</li>
+                    <li>English</li>
+                    <li>iPhone &amp; iPad</li>
+                    <li>Version 1.0</li>
+                </ul>
+            </div>
+            <figure class="stage">
+                <svg viewBox="0 0 640 420" role="img" aria-label="Side-view industrial platform. A helmeted runner aims a pistol. A cyan echo follows the last stretch of path toward a stunned guard. Left and right sticks sit at the lower corners.">
+                    <defs>
+                        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#163044"/>
+                            <stop offset="1" stop-color="#0a121a"/>
+                        </linearGradient>
+                        <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#ff8a4a"/>
+                            <stop offset="1" stop-color="#ff5a1f"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="640" height="420" fill="url(#sky)"/>
+                    <circle cx="520" cy="92" r="78" fill="url(#sun)" opacity="0.92"/>
+                    <g fill="#0d1822" opacity="0.9">
+                        <rect x="20" y="150" width="48" height="150"/>
+                        <rect x="78" y="118" width="36" height="182"/>
+                        <rect x="128" y="168" width="54" height="132"/>
+                        <rect x="430" y="140" width="42" height="160"/>
+                        <rect x="486" y="108" width="58" height="192"/>
+                        <rect x="556" y="156" width="50" height="144"/>
+                    </g>
+                    <g fill="#1a2a38">
+                        <rect x="34" y="168" width="8" height="10"/>
+                        <rect x="50" y="188" width="8" height="10"/>
+                        <rect x="90" y="140" width="8" height="10"/>
+                        <rect x="146" y="190" width="8" height="10"/>
+                        <rect x="500" y="132" width="8" height="10"/>
+                        <rect x="572" y="178" width="8" height="10"/>
+                    </g>
+                    <rect x="0" y="292" width="640" height="128" fill="#1a222c"/>
+                    <rect x="0" y="292" width="640" height="8" fill="#2c3a48"/>
+                    <g fill="#243140">
+                        <rect x="210" y="248" width="46" height="44"/>
+                        <rect x="268" y="236" width="38" height="56"/>
+                        <rect x="318" y="256" width="52" height="36"/>
+                    </g>
+                    <g fill="#3ef0e8" opacity="0.85">
+                        <circle cx="168" cy="276" r="4"/>
+                        <circle cx="196" cy="276" r="4"/>
+                        <circle cx="224" cy="276" r="4"/>
+                        <circle cx="252" cy="276" r="4"/>
+                        <circle cx="280" cy="276" r="4"/>
+                    </g>
+                    <g>
+                        <path d="M292 248 L318 236 L338 252 L328 286 H300 Z" fill="#2a3340"/>
+                        <path d="M304 256 H330" stroke="#3ef0e8" stroke-width="4"/>
+                        <path d="M300 270 H322 L318 286 H300 Z" fill="#e8dcc4"/>
+                        <path d="M322 240 L348 228 L340 252 Z" fill="#ff5a1f"/>
+                    </g>
+                    <g opacity="0.55">
+                        <path d="M176 252 L200 242 L216 256 L208 286 H184 Z" fill="#3ef0e8"/>
+                        <path d="M186 258 H208" stroke="#0a121a" stroke-width="3"/>
+                    </g>
+                    <g>
+                        <rect x="392" y="250" width="18" height="42" fill="#4a5562"/>
+                        <circle cx="401" cy="244" r="8" fill="#6a7380"/>
+                        <path d="M388 262 H414" stroke="#ff5a1f" stroke-width="3"/>
+                    </g>
+                    <g>
+                        <rect x="18" y="18" width="118" height="28" fill="#0c141c" stroke="#3ef0e8"/>
+                        <text x="28" y="37" fill="#f3ead8" font-family="Avenir Next, sans-serif" font-size="12" font-weight="700">HP 100 / AMMO</text>
+                    </g>
+                    <g>
+                        <rect x="248" y="18" width="144" height="28" fill="#0c141c" stroke="#3ef0e8"/>
+                        <text x="268" y="37" fill="#3ef0e8" font-family="Avenir Next, sans-serif" font-size="12" font-weight="700">CLEAN RUN</text>
+                    </g>
+                    <g>
+                        <circle cx="78" cy="356" r="34" fill="rgba(7,16,24,0.45)" stroke="#3ef0e8" stroke-width="3"/>
+                        <text x="78" y="360" text-anchor="middle" fill="#f3ead8" font-family="Avenir Next, sans-serif" font-size="11" font-weight="700">MOVE</text>
+                        <circle cx="562" cy="356" r="34" fill="rgba(7,16,24,0.45)" stroke="#ff5a1f" stroke-width="3"/>
+                        <text x="562" y="360" text-anchor="middle" fill="#ff7a3c" font-family="Avenir Next, sans-serif" font-size="11" font-weight="700">AIM</text>
+                    </g>
+                    <g>
+                        <rect x="292" y="332" width="78" height="26" fill="#1a120e" stroke="#ff5a1f" stroke-width="2"/>
+                        <text x="331" y="350" text-anchor="middle" fill="#ff7a3c" font-family="Avenir Next, sans-serif" font-size="12" font-weight="700">ECHO</text>
+                    </g>
+                </svg>
+            </figure>
+        </div>
+    </section>
+    <p class="caption">Landscape on iPhone or iPad. The left stick moves and climbs. The right stick aims and fires. Echo sends the cyan double back along the path you just walked.</p>
+
+    <main id="content">
+        <section id="route" class="panel">
+            <div class="section-head">
+                <h2>Take the gap, then send the double.</h2>
+                <p>Every route through the industrial badlands can open a second line of attack. You still have to walk it first. Echo only knows the last three seconds of movement you already made.</p>
+            </div>
+            <div class="steps">
+                <article class="step">
+                    <span class="num">1</span>
+                    <b>Move</b>
+                    <p>Drag the left stick to walk, climb, and jump cover. Lift objects when the route needs a crate out of the way.</p>
+                </article>
+                <article class="step">
+                    <span class="num">2</span>
+                    <b>Fire</b>
+                    <p>Aim and shoot with the right stick. Slow time when a shot needs a cleaner line.</p>
+                </article>
+                <article class="step">
+                    <span class="num">3</span>
+                    <b>Echo</b>
+                    <p>Trigger Echo. The cyan double retraces that recent path and stuns enemies standing in it.</p>
+                </article>
+                <article class="step">
+                    <span class="num">4</span>
+                    <b>Clear</b>
+                    <p>Keep moving while the echo works the gap. A clean run is its own bonus on the operations board.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="panel echo-band" id="echo">
+            <div>
+                <p class="kicker">Echo</p>
+                <h2>The last three seconds become a second shooter.</h2>
+                <p>Run past the guard. Turn back. Trigger Echo, and the cyan double walks the path you just took. It stuns enemies in its way while you move on. The double is a replay of your own route, timed to the last three seconds, not a second player on another device.</p>
+            </div>
+            <div class="trail" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+        </section>
+
+        <section id="modes">
+            <div class="section-head">
+                <h2>Training first. Then the relay.</h2>
+                <p>Basic Training lets you try each control at your own pace. Daily Relay opens after three eligible missions are unlocked, then asks for a faster three-mission route on this device.</p>
+            </div>
+            <div class="modes">
+                <article class="panel mode campaign">
+                    <p class="tag">Campaign</p>
+                    <h3>Sixteen operations</h3>
+                    <p>The operations board reads 01 of 16 and opens on Basic Training. Each mission can show a best time, a bonus such as finishing without taking damage, and a difficulty such as Operator. Deploy starts the run. Field Manual and Settings sit on the title screen beside Campaign.</p>
+                </article>
+                <article class="panel mode relay">
+                    <p class="tag cyan">Daily Relay</p>
+                    <h3>Three missions, one clock</h3>
+                    <p>Daily Relay is a three-mission route. The board notes that a clean run saves 5 seconds. After the route, try a different approach and beat your best time on this device.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="ops" class="panel">
+            <div class="section-head">
+                <h2>The board starts on training.</h2>
+                <p>A fresh campaign opens on operation 01, Basic Training. Later operations stay closed until the route reaches them. Daily Relay waits until three eligible missions are unlocked.</p>
+            </div>
+            <div class="split">
+                <div class="menu-card" aria-hidden="true">
+                    <p class="logo">Vexrail<small>Cyberpunk Shooter</small></p>
+                    <span class="play-face">Campaign</span>
+                    <p class="sub">Operations / 01 of 16 · Basic Training</p>
+                    <div class="menu-row"><span>Field Manual</span><span>Settings</span></div>
+                </div>
+                <div>
+                    <p>The title screen is Campaign, Field Manual, and Settings. Inside an operation, Deploy starts the mission and Back returns to the board. Daily Relay sits beside that board with Start Relay.</p>
+                    <ol class="ops" aria-label="A fresh operations board. Operation 1 is ready and later slots stay closed.">
+                        <li class="open">01</li>
+                        <li>02</li>
+                        <li>03</li>
+                        <li>04</li>
+                        <li>05</li>
+                        <li>06</li>
+                        <li>07</li>
+                        <li>08</li>
+                    </ol>
+                    <p class="quote">Clean run saves 5s on the relay clock.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="controls" id="controls">
+            <article class="panel">
+                <p class="kicker">Hands</p>
+                <h3>Two sticks, landscape</h3>
+                <p>Move and aim stay independent. Jump, lift, drop, kick, use, reload, and swap sit around the sticks. Pause is in the corner. The HUD keeps HP, ammo, and the clean-run count in view.</p>
+                <div class="pads" aria-hidden="true">
+                    <span class="hot">ECHO</span>
+                    <span>SLOW</span>
+                    <span>LIFT</span>
+                    <span>JUMP</span>
+                    <span>KICK</span>
+                    <span>RELOAD</span>
+                    <span>SWAP</span>
+                    <span>USE</span>
+                    <span>DROP</span>
+                </div>
+            </article>
+            <article class="panel">
+                <div class="stick" aria-hidden="true">MOVE</div>
+                <h3>Left</h3>
+                <p>Walk, climb, and set the path Echo will retrace.</p>
+            </article>
+            <article class="panel">
+                <div class="stick far" aria-hidden="true">AIM</div>
+                <h3>Right</h3>
+                <p>Aim and fire. Slow time when the shot needs a longer look.</p>
+            </article>
+        </section>
+
+        <section id="facts" class="panel">
+            <div class="section-head">
+                <h2>On the device, in English.</h2>
+                <p>Version 1.0 is a free action game. Game Center is not enabled. The App Store privacy label says the developer does not collect data from the app.</p>
+            </div>
+            <dl class="facts">
+                <div><dt>Price</dt><dd>Free</dd></div>
+                <div><dt>Category</dt><dd>Action</dd></div>
+                <div><dt>Age</dt><dd>13+</dd></div>
+                <div><dt>Language</dt><dd>English</dd></div>
+                <div><dt>Version</dt><dd>1.0</dd></div>
+                <div><dt>Size</dt><dd>387.7 MB</dd></div>
+                <div><dt>Requires</dt><dd>iOS 15.0 or later</dd></div>
+                <div><dt>Devices</dt><dd>iPhone, iPad, iPod touch</dd></div>
+                <div><dt>Game Center</dt><dd>Not enabled</dd></div>
+                <div><dt>Relay best</dt><dd>Kept on this device</dd></div>
+            </dl>
+            <p class="fine">Apple rates this listing 13+, and the rating notes frequent cartoon or fantasy violence, guns or other weapons, and infrequent horror or fear themes. iPad uses iPadOS 15 or later. The listing is designed for iPad and is not verified for macOS. Questions about the game go through the App Store product page. The <a href="privacy.html">privacy page</a> covers Echo’s three-second path, Daily Relay times on this device, and what version 1.0 does not send anywhere.</p>
+        </section>
+
+        <section class="close">
+            <div>
+                <h2>Walk the gap. Send the echo.</h2>
+                <p>Sixteen operations, a training route, and a Daily Relay clock that remembers the best time on this device. The cyan double only knows the path you already ran.</p>
+            </div>
+            <a class="btn" href="https://apps.apple.com/us/app/vexrail-cyberpunk-shooter/id6849858467?uo=4" target="_blank" rel="noopener noreferrer">Download on the App Store</a>
+        </section>
+    </main>
+
+    <footer>
+        <span>Vexrail – Cyberpunk Shooter</span>
+        <span>© LOOWZ</span>
+        <a href="privacy.html">Privacy</a>
+    </footer>
+</body>
+</html>

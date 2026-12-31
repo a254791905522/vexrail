@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1018">
+    <meta name="color-scheme" content="dark">
+    <title>Privacy — Vexrail – Cyberpunk Shooter</title>
+    <meta name="description" content="Privacy briefing for Vexrail – Cyberpunk Shooter version 1.0. Echo retraces the last three seconds of movement on the device. Daily Relay keeps a best time here. The App Store label says the game does not collect data.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1018'/%3E%3Cpath d='M6 20 L16 6 L26 18 L20 26 H10 Z' fill='%232a3340'/%3E%3Cpath d='M11 16 H23' stroke='%233ef0e8' stroke-width='2'/%3E%3Cpath d='M8 22 H18 L16 26 H8 Z' fill='%23e8dcc4'/%3E%3Cpath d='M20 8 L28 4 L26 12 Z' fill='%23ff5a1f'/%3E%3C/svg%3E">
+    <style>
+        :root {
+            --void: #070b12;
+            --panel: rgba(14, 22, 32, 0.94);
+            --line: rgba(62, 240, 232, 0.22);
+            --cream: #f3ead8;
+            --mute: #9aabbc;
+            --cyan: #3ef0e8;
+            --orange: #ff5a1f;
+            --orange-hot: #ff7a3c;
+            --ink: #0b1018;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; overflow-x: hidden; }
+
+        body {
+            font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+            color: var(--cream);
+            background-color: var(--void);
+            background-image:
+                linear-gradient(90deg, rgba(62, 240, 232, 0.04) 1px, transparent 1px),
+                linear-gradient(rgba(62, 240, 232, 0.04) 1px, transparent 1px),
+                radial-gradient(780px 360px at 100% 0%, rgba(255, 90, 31, 0.18), transparent 58%),
+                radial-gradient(620px 420px at 0% 8%, rgba(62, 240, 232, 0.1), transparent 55%),
+                linear-gradient(180deg, #101822 0%, #070b12 50%, #0c141c 100%);
+            background-size: 28px 28px, 28px 28px, auto, auto, auto;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        ::selection { background: var(--orange); color: var(--ink); }
+
+        svg { display: block; }
+
+        a { color: var(--cyan); }
+
+        .skip {
+            position: absolute;
+            left: 12px;
+            top: -48px;
+            background: var(--orange);
+            color: var(--ink);
+            padding: 8px 12px;
+            z-index: 30;
+            font-weight: 800;
+        }
+
+        .skip:focus { top: 12px; }
+
+        .bar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(7, 11, 18, 0.92);
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(12px);
+        }
+
+        .nav {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px 18px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--cream);
+            font-family: Impact, Haettenschweiler, "Arial Narrow", sans-serif;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            min-width: 0;
+        }
+
+        .brand svg { width: 38px; height: 38px; flex: 0 0 auto; }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-weight: 750;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a { color: var(--cream); text-decoration: none; }
+        .nav-links a:hover { color: var(--orange-hot); }
+        .nav-links a[aria-current="page"] { color: var(--orange-hot); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            padding: 12px 18px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ink);
+            background: linear-gradient(180deg, #ff8a4a, var(--orange));
+            clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+        }
+
+        .btn:hover { filter: brightness(1.06); }
+        .btn:active { transform: translateY(1px); }
+        .nav .btn { padding: 8px 12px; font-size: 0.78rem; }
+
+        .btn-cyan {
+            color: var(--ink);
+            background: linear-gradient(180deg, #7af7f1, #149e9a);
+        }
+
+        .brief {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 32px 22px 64px;
+        }
+
+        .rail {
+            display: grid;
+            grid-template-columns: 168px minmax(0, 1fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .rail > * { min-width: 0; }
+
+        .toc {
+            position: sticky;
+            top: 84px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            padding: 16px 14px;
+            clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+        }
+
+        .toc p {
+            color: var(--orange-hot);
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .toc ol { list-style: none; display: grid; gap: 8px; }
+
+        .toc a {
+            color: var(--mute);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .toc a:hover { color: var(--cyan); }
+
+        .mast h1 {
+            font-family: Impact, Haettenschweiler, "Arial Narrow", sans-serif;
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            max-width: 16ch;
+            margin: 8px 0 14px;
+            font-weight: 400;
+        }
+
+        .kicker {
+            color: var(--orange-hot);
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        .deck { color: var(--mute); font-size: 1.06rem; max-width: 44rem; }
+
+        .stamp {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 4px 12px;
+            border: 1px solid var(--line);
+            color: var(--cream);
+            font-weight: 750;
+            font-size: 0.85rem;
+        }
+
+        .meters {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin: 22px 0 8px;
+        }
+
+        .meters article {
+            background: rgba(10, 16, 24, 0.8);
+            border: 1px solid var(--line);
+            padding: 12px;
+        }
+
+        .meters strong { display: block; color: var(--cyan); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; }
+        .meters span { display: block; margin-top: 4px; font-weight: 750; }
+
+        .block {
+            margin-top: 16px;
+            scroll-margin-top: 84px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            padding: 20px 18px 18px;
+            clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+        }
+
+        .block h2 {
+            font-size: 1.28rem;
+            margin-bottom: 8px;
+        }
+
+        .block p { color: var(--mute); margin-bottom: 10px; }
+        .block p:last-child { margin-bottom: 0; }
+        .block a { font-weight: 800; }
+
+        .pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .pair .block { margin-top: 0; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 10px 8px;
+            border-bottom: 1px solid rgba(62, 240, 232, 0.14);
+            vertical-align: top;
+        }
+
+        th {
+            color: var(--cyan);
+            font-size: 0.74rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        td { color: var(--mute); }
+        td:first-child { color: var(--cream); font-weight: 750; width: 34%; }
+
+        .end {
+            margin-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .back {
+            color: var(--cream);
+            font-weight: 800;
+            text-decoration: none;
+            border-bottom: 2px solid var(--cyan);
+        }
+
+        footer {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 4px 22px 36px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            color: var(--mute);
+            font-weight: 700;
+        }
+
+        footer a { color: var(--cream); text-decoration: none; }
+        footer a:hover { color: var(--orange-hot); }
+
+        a:focus-visible, .btn:focus-visible {
+            outline: 3px solid var(--cyan);
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 860px) {
+            .rail { grid-template-columns: minmax(0, 1fr); }
+            .toc { position: static; }
+            .meters, .pair { grid-template-columns: minmax(0, 1fr); }
+        }
+
+        @media (max-width: 700px) {
+            .nav .btn { display: none; }
+            .nav, .brief, footer { padding-left: 16px; padding-right: 16px; }
+            .brand { font-size: 0.92rem; }
+            .mast h1 { font-size: 2.15rem; max-width: none; }
+            .mast h1, .deck, .block p { overflow-wrap: anywhere; }
+            .end .btn { text-align: center; max-width: 100%; }
+            table, thead, tbody, th, td, tr { display: block; }
+            th { padding-bottom: 0; border-bottom: 0; }
+            td:first-child { width: auto; padding-bottom: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .btn:active { transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="bar">
+        <nav class="nav" aria-label="Primary">
+            <a class="brand" href="index.html">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <rect width="64" height="64" fill="#101822"/>
+                    <path d="M10 38 L28 12 L54 28 L46 52 H18 Z" fill="#2a3340"/>
+                    <path d="M18 30 H46" stroke="#3ef0e8" stroke-width="4"/>
+                    <path d="M16 42 H34 L30 52 H16 Z" fill="#e8dcc4"/>
+                    <path d="M40 14 L58 8 L52 24 Z" fill="#ff5a1f"/>
+                    <circle cx="24" cy="34" r="5" fill="none" stroke="#ff5a1f" stroke-width="2"/>
+                </svg>
+                Vexrail
+            </a>
+            <div class="nav-links">
+                <a href="index.html">Overview</a>
+                <a href="privacy.html" aria-current="page">Privacy</a>
+                <a class="btn" href="https://apps.apple.com/us/app/vexrail-cyberpunk-shooter/id6849858467?uo=4" target="_blank" rel="noopener noreferrer">App Store</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="brief" id="content">
+        <div class="rail">
+            <nav class="toc" aria-label="Briefing sections">
+                <p>Briefing</p>
+                <ol>
+                    <li><a href="#path">Echo path</a></li>
+                    <li><a href="#board">Operations</a></li>
+                    <li><a href="#relay">Daily Relay</a></li>
+                    <li><a href="#label">Store label</a></li>
+                    <li><a href="#device">This device</a></li>
+                    <li><a href="#pages">These pages</a></li>
+                    <li><a href="#ask">Requests</a></li>
+                </ol>
+            </nav>
+
+            <div>
+                <header class="mast">
+                    <p class="kicker">Privacy briefing · version 1.0</p>
+                    <h1>The echo only knows the path you just ran.</h1>
+                    <p class="deck">This briefing covers Vexrail – Cyberpunk Shooter and the two pages on this site. The game is a landscape 2D shooter: you move and climb, you aim and fire, and Echo can send a cyan double along the last three seconds of that movement. The App Store privacy label says the developer does not collect data from the app.</p>
+                    <p class="stamp">31 December 2026</p>
+                </header>
+
+                <div class="meters" aria-label="What version 1.0 states">
+                    <article><strong>Echo window</strong><span>Last three seconds, on device</span></article>
+                    <article><strong>Relay clock</strong><span>Best time stays here</span></article>
+                    <article><strong>Store label</strong><span>Data not collected</span></article>
+                </div>
+
+                <section class="block" id="path">
+                    <h2>What Echo has to remember</h2>
+                    <p>Trigger Echo and a cyan double walks the path you just took. It stuns enemies in its way while you move on. For that double to land in the same gap, the game keeps a short record of recent movement on the device: the last three seconds of the route you already ran.</p>
+                    <p>That record is how the clone knows where to walk. It is not described as a clip uploaded to a publisher server, a profile of how you fight, or a replay another person can open. A stun is a rule of the fight. It is not a message sent off the phone.</p>
+                </section>
+
+                <div class="pair">
+                    <section class="block" id="board">
+                        <h2>The operations board</h2>
+                        <p>Campaign opens on Basic Training, operation 01 of 16. Later operations unlock as the route advances. A mission can keep a best time, a bonus such as finishing without taking damage, and the difficulty you last chose, such as Operator.</p>
+                        <p>Those marks belong to this install. The listing does not describe a copy of the board leaving the device for the publisher. Field Manual and Settings are local screens on the title menu.</p>
+                    </section>
+                    <section class="block" id="relay">
+                        <h2>Daily Relay on this device</h2>
+                        <p>Daily Relay opens after three eligible missions are unlocked. It is a three-mission route. The board notes that a clean run saves 5 seconds. Afterward you can try a different approach and beat your best time on this device.</p>
+                        <p>That best time is a local clock. Game Center is not enabled, so a relay result is not posted to an Apple leaderboard from this app. The description does not name an online ladder or a shared daily board.</p>
+                    </section>
+                </div>
+
+                <section class="block" id="hands">
+                    <h2>Sticks, shots, and slow time</h2>
+                    <p>A run is local input. The left stick moves and climbs. The right stick aims and fires. Jump, lift, drop, kick, use, reload, swap, and slow time exist so the route can respond while you play. Version 1.0 does not present a sign-in, a display name, or a friends list.</p>
+                    <p>The listing does not say that a connection is required to fire a shot or to trigger Echo. This page does not add a live match, a shop, or a publisher account that the store text does not describe.</p>
+                </section>
+
+                <section class="block" id="label">
+                    <h2>The line on the store</h2>
+                    <p>On the App Store, the developer states that Vexrail – Cyberpunk Shooter does not collect data from the app. Apple shows that statement as the developer’s and does not say Apple has verified it. “Data Not Collected” is about information leaving the app for the developer. A mission marked complete on the device, a three-second Echo path, or a Daily Relay best time can exist without being sent.</p>
+                    <table>
+                        <thead>
+                            <tr><th>Item</th><th>What version 1.0 indicates</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Account</td><td>Not described. No sign-in on the listing.</td></tr>
+                            <tr><td>Echo path</td><td>Last three seconds of movement, used on the device.</td></tr>
+                            <tr><td>Campaign progress</td><td>Operations board and best times kept with the install.</td></tr>
+                            <tr><td>Daily Relay</td><td>Best time on this device. Game Center is off.</td></tr>
+                            <tr><td>Ads or analytics</td><td>Not named in the store description or privacy label.</td></tr>
+                            <tr><td>Publisher collection</td><td>The developer states that data is not collected.</td></tr>
+                        </tbody>
+                    </table>
+                    <p>This page does not invent an ad network or an analytics company to fill a blank. If a later build adds a network feature, advertising, or an account, this briefing has to be replaced. If the privacy label on the build you installed and this page ever disagree, the label shipped with that build is the one that belongs to it.</p>
+                </section>
+
+                <section class="block" id="age">
+                    <h2>Rated 13+</h2>
+                    <p>Apple rates the listing 13+. The rating notes frequent cartoon or fantasy violence, guns or other weapons, and infrequent horror or fear themes. The game does not ask for a birthday, a guardian’s email, or a player name, and it is not described as building a profile from how you aim or when you trigger Echo.</p>
+                    <p>A parent who wants the game gone deletes the app. Screen Time and Family Sharing, if you use them, are Apple’s controls.</p>
+                </section>
+
+                <section class="block" id="device">
+                    <h2>How long a path lasts</h2>
+                    <p>A retention schedule belongs to data a publisher stores. Version 1.0 is indicated as collecting none, so this briefing does not describe a file of shots, Echo timings, or device identifiers waiting on a publisher server.</p>
+                    <p>Progress the app keeps, including the operations board, a mission best, and a Daily Relay time, lasts with that install. Delete the app and the system removes the install in the ordinary way. An Apple backup is a separate copy, kept on Apple’s terms, and this page cannot erase it.</p>
+                    <p>Downloads, updates, and refunds go to Apple. The listing used here is free. It needs iOS 15 or later on iPhone and iPod touch, and iPadOS 15 or later on iPad. If the device is backed up with Apple, the backup can include the app’s local data. The publisher is not described as reading that backup. Apple’s privacy policy covers it. Apple may process a download or a backup on Apple’s systems, including outside your country.</p>
+                </section>
+
+                <section class="block" id="pages">
+                    <h2>These two pages</h2>
+                    <p>The introduction and this briefing are static files. There is no form, no comment box, and no field that submits a score, a relay time, or an email. Opening a page is not the same thing as deploying a mission, and the game is not described as posting a run here.</p>
+                    <p>The host that delivers the files may record the ordinary fact that a browser requested one. That log is not a Vexrail account. The store text is in English. This page is in English. The copyright line on the listing is © LOOWZ. These pages use the product name, that copyright line, and the store link. They do not add a street address, a personal email, or another website.</p>
+                </section>
+
+                <section class="block" id="ask">
+                    <h2>If a privacy law lets you ask</h2>
+                    <p>Access, correction, and deletion matter for personal data a publisher actually holds. The label for this version says the developer does not collect data from the app, so there is no publisher file of your operations or relay times to search, export, or amend from here.</p>
+                    <p>Where a law such as the GDPR applies, it applies to personal data a controller has. This page does not state a legal basis for advertising or analytics, because version 1.0 is not described as doing either. A request about Vexrail cannot delete an Apple device backup. Ask Apple about that copy.</p>
+                    <p>The date above belongs to this text, written for version 1.0. If a later build starts collecting data, showing ads, opening accounts, or turning Game Center on, this briefing will be replaced and the date will move with it.</p>
+                    <p>Questions about this page can go through the support route on the App Store listing for <a href="https://apps.apple.com/us/app/vexrail-cyberpunk-shooter/id6849858467?uo=4">Vexrail – Cyberpunk Shooter</a>. Leave out your Apple ID password. The game is not described as having an account password to reset.</p>
+                </section>
+
+                <div class="end">
+                    <a class="back" href="index.html">Back to the route</a>
+                    <a class="btn btn-cyan" href="https://apps.apple.com/us/app/vexrail-cyberpunk-shooter/id6849858467?uo=4" target="_blank" rel="noopener noreferrer">Download on the App Store</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <span>Vexrail – Cyberpunk Shooter</span>
+        <span>© LOOWZ</span>
+        <a href="index.html">Overview</a>
+    </footer>
+</body>
+</html>
